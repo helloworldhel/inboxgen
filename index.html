@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InboxGen — Developer Email Alias Generator</title>
+  <meta name="description" content="A tiny open-source tool for generating unique, service-specific email aliases on a domain you control.">
+  <style>
+    :root { color-scheme: dark; --bg:#0b1020; --panel:#121a31; --line:#263250; --text:#e7ecf7; --muted:#9aa8c2; --accent:#63e6be; --accent2:#7aa2ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(900px 500px at 80% -10%,#1b2c5c 0,transparent 60%),var(--bg); color:var(--text); }
+    main { max-width:920px; margin:0 auto; padding:64px 22px 80px; }
+    .eyebrow { color:var(--accent); font-weight:700; letter-spacing:.14em; text-transform:uppercase; font-size:12px; }
+    h1 { font-size:clamp(38px,7vw,68px); line-height:1.05; margin:12px 0 16px; letter-spacing:-.04em; }
+    .lead { color:var(--muted); font-size:18px; max-width:680px; }
+    .card { background:linear-gradient(180deg,#141d36,#10172b); border:1px solid var(--line); border-radius:18px; padding:22px; margin-top:34px; box-shadow:0 18px 60px rgba(0,0,0,.25); }
+    .row { display:flex; gap:12px; flex-wrap:wrap; }
+    label { display:block; color:var(--muted); font-size:13px; margin-bottom:6px; }
+    input { width:100%; background:#0c1325; border:1px solid var(--line); color:var(--text); border-radius:10px; padding:11px 12px; font:inherit; outline:none; }
+    input:focus { border-color:var(--accent2); box-shadow:0 0 0 3px rgba(122,162,255,.15); }
+    .field { flex:1 1 240px; }
+    button { border:0; border-radius:10px; padding:11px 16px; font-weight:700; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#07101e; cursor:pointer; }
+    button.secondary { background:#1a2542; color:var(--text); border:1px solid var(--line); }
+    .result { margin-top:16px; min-height:54px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#0a1020; border:1px dashed #33456f; border-radius:12px; padding:12px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; word-break:break-all; }
+    .result strong { color:var(--accent); }
+    .muted { color:var(--muted); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:18px; }
+    .step { background:#0e162b; border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .step h3 { margin:0 0 6px; font-size:16px; }
+    .step p { margin:0; color:var(--muted); font-size:14px; }
+    code { background:#0a1020; border:1px solid #22304e; padding:2px 6px; border-radius:6px; color:#b7ffdf; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.9em; }
+    pre { background:#0a1020; border:1px solid var(--line); border-radius:12px; padding:16px; overflow:auto; }
+    footer { margin-top:40px; color:var(--muted); font-size:14px; }
+    a { color:var(--accent2); }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Developer utility · static, client-side</div>
+  <h1>InboxGen</h1>
+  <p class="lead">Generate unique, service-specific email aliases on a domain you control. No signup, no browser extension, no data leaves this page.</p>
+
+  <section class="card">
+    <div class="row">
+      <div class="field">
+        <label for="service">Service / purpose</label>
+        <input id="service" value="github" placeholder="e.g. github, shopping, newsletter" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="domain">Domain (with MX / catch-all configured)</label>
+        <input id="domain" value="inboxgen.is-a.dev" placeholder="example.com" autocomplete="off">
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px;align-items:center">
+      <button id="generate">Generate alias</button>
+      <button id="copy" class="secondary">Copy result</button>
+    </div>
+    <div class="result" id="result" aria-live="polite">Your alias will appear here.</div>
+    <p class="muted" style="margin-bottom:0">The alias is derived from the service label plus a short random suffix, so it is stable enough to recognize but unique per signup.</p>
+  </section>
+
+  <div class="grid">
+    <article class="step">
+      <h3>1 · Point mail at your inbox</h3>
+      <p>Configure an MX/catch-all route for the domain. Mail to any local part can be forwarded to one inbox while retaining the original recipient address.</p>
+    </article>
+    <article class="step">
+      <h3>2 · Generate per-service names</h3>
+      <p>Use a distinct local part for every website. If a name leaks, you know exactly which service shared it.</p>
+    </article>
+    <article class="step">
+      <h3>3 · Block or drop selectively</h3>
+      <p>When a dedicated alias starts receiving spam, disable or drop just that address instead of replacing your main mailbox.</p>
+    </article>
+  </div>
+
+  <section class="card">
+    <h2 style="margin-top:0">Minimal DNS setup</h2>
+    <p class="muted">Example MX records for forwarding to a mail provider. Replace the provider targets with the values shown in your provider dashboard.</p>
+    <pre><code>MX   @   mx1.example-mailprovider.com   10
+MX   @   mx2.example-mailprovider.com   20
+TXT  @   "v=spf1 include:spf.example-mailprovider.com ~all"</code></pre>
+    <p class="muted" style="margin-bottom:0">In this project the domain is intentionally used as an example of a developer-controlled catch-all address. No messages are stored by this page.</p>
+  </section>
+
+  <footer>
+    InboxGen is a small static developer utility. Built with plain HTML, CSS and JavaScript.
+  </footer>
+</main>
+<script>
+  const service = document.getElementById('service');
+  const domain = document.getElementById('domain');
+  const result = document.getElementById('result');
+
+  function slug(value) {
+    return (value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'mail';
+  }
+  function randomPart() {
+    const bytes = new Uint8Array(4);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, b => (b % 36).toString(36)).join('');
+  }
+  function generate() {
+    const d = (domain.value || '').trim().toLowerCase().replace(/^@+/, '');
+    if (!d || !d.includes('.')) {
+      result.innerHTML = '<span class="muted">Enter a domain such as yourname.com</span>';
+      return;
+    }
+    const at = document.createElement('strong');
+    at.textContent = `${slug(service.value)}-${randomPart()}@${d}`;
+    result.replaceChildren(at);
+  }
+  document.getElementById('generate').addEventListener('click', generate);
+  document.getElementById('copy').addEventListener('click', async () => {
+    const value = result.textContent.trim();
+    if (!value.includes('@')) return;
+    try { await navigator.clipboard.writeText(value); } catch (_) {}
+  });
+  service.addEventListener('keydown', e => { if (e.key === 'Enter') generate(); });
+  domain.addEventListener('keydown', e => { if (e.key === 'Enter') generate(); });
+  generate();
+</script>
+</body>
+</html>
